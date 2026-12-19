@@ -1,0 +1,58 @@
+import { createContext, useCallback, useContext, useState } from 'react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+
+const ToastContext = createContext(null);
+export const useToast = () => useContext(ToastContext);
+
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+
+  const removeToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const addToast = useCallback(
+    (message, type = 'info') => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev, { id, message, type }]);
+      setTimeout(() => removeToast(id), 4000);
+    },
+    [removeToast]
+  );
+
+  const toast = {
+    success: (msg) => addToast(msg, 'success'),
+    error: (msg) => addToast(msg, 'error'),
+    info: (msg) => addToast(msg, 'info'),
+  };
+
+  return (
+    <ToastContext.Provider value={toast}>
+      {children}
+      <div className="toast-stack" aria-live="polite" aria-atomic="true">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast-item toast-item--${t.type}`}>
+            {t.type === 'success' && <CheckCircle2 size={18} aria-hidden="true" />}
+            {t.type === 'error' && <AlertCircle size={18} aria-hidden="true" />}
+            {t.type === 'info' && <Info size={18} aria-hidden="true" />}
+            <span style={{ flex: 1 }}>{t.message}</span>
+            <button
+              type="button"
+              onClick={() => removeToast(t.id)}
+              aria-label="Dismiss notification"
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 2,
+                display: 'inline-flex',
+              }}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+}
