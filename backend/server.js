@@ -19,7 +19,18 @@ async function start() {
       await seedDatabase();
     }
   }
+const cors = require("cors");
 
+app.use(cors({
+    origin: [
+        "http://localhost:5173",
+        "https://smart-inventory-6g9q.vercel.app/"
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true
+}));
+
+app.use(express.json());
   app.listen(PORT, () => {
     console.log(`API running on http://localhost:${PORT}`);
   });
