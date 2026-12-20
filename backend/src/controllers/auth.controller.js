@@ -16,12 +16,21 @@ export function signToken(userId) {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '1d' });
 }
 
+// export function setAuthCookie(res, token) {
+//   res.cookie('token', token, {
+//     httpOnly: true,
+//     secure: process.env.NODE_ENV === 'production',
+//     sameSite: 'lax',
+//     maxAge: 24 * 60 * 60 * 1000,
+//   });
+// }
 export function setAuthCookie(res, token) {
   res.cookie('token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     maxAge: 24 * 60 * 60 * 1000,
+    path: '/',
   });
 }
 
@@ -131,15 +140,24 @@ export async function login(req, res) {
   });
 }
 
+// export async function logout(_req, res) {
+//   res.clearCookie('token', {
+//     httpOnly: true,
+//     secure: process.env.NODE_ENV === 'production',
+//     sameSite: 'lax',
+//   });
+//   return res.json({ message: 'Logged out' });
+// }
 export async function logout(_req, res) {
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    path: '/',
   });
+
   return res.json({ message: 'Logged out' });
 }
-
 export async function forgotPassword(req, res) {
   const normalizedEmail = req.body.email.toLowerCase().trim();
   const user = await User.findOne({ email: normalizedEmail });
